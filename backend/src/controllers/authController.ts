@@ -5,6 +5,16 @@ import UserModel from "../models/user";
 import crypto from "crypto";
 import { firebaseAuth } from "../config/firebaseAdmin";
 
+// Cookie configuration for local and production environments
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" as const : "lax" as const,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+};
+
 export const register = async (
     req: Request,
     res: Response
@@ -46,12 +56,7 @@ export const register = async (
             }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         res.status(201).json({
             message: "User registered successfully",
@@ -78,7 +83,6 @@ export const login = async (
     try {
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             res.status(400).json({
                 message: "Email and password are required"
@@ -86,7 +90,6 @@ export const login = async (
             return;
         }
 
-        // Find user by email
         const user = await UserModel.findOne({ email });
 
         if (!user) {
@@ -96,7 +99,6 @@ export const login = async (
             return;
         }
 
-        // Compare password with hashed password
         const isPasswordCorrect = await bcrypt.compare(
             password,
             user.password || ""
@@ -109,7 +111,6 @@ export const login = async (
             return;
         }
 
-        // Create JWT
         const token = jwt.sign(
             {
                 userId: user._id
@@ -120,13 +121,7 @@ export const login = async (
             }
         );
 
-        // Store JWT in HTTP-only cookie
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         res.status(200).json({
             message: "Login successful",
@@ -145,6 +140,7 @@ export const login = async (
         });
     }
 };
+
 export const getCurrentUser = async (
     req: Request,
     res: Response
@@ -172,14 +168,15 @@ export const getCurrentUser = async (
         });
     }
 };
+
 export const logout = (
     _req: Request,
     res: Response
 ): void => {
     res.clearCookie("token", {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax"
+        httpOnly: cookieOptions.httpOnly,
+        secure: cookieOptions.secure,
+        sameSite: cookieOptions.sameSite
     });
 
     res.status(200).json({
@@ -218,7 +215,6 @@ export const googleSignup = async (
             return;
         }
 
-        // Check whether this Google account already exists
         const existingGoogleUser =
             await UserModel.findOne({
                 googleId
@@ -232,8 +228,6 @@ export const googleSignup = async (
             return;
         }
 
-        // Do not automatically connect Google
-        // to an existing email/password account.
         const existingEmailUser =
             await UserModel.findOne({
                 email
@@ -247,7 +241,6 @@ export const googleSignup = async (
             return;
         }
 
-        // Create a new Google account
         const user = await UserModel.create({
             name,
             email,
@@ -265,13 +258,7 @@ export const googleSignup = async (
             }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge:
-                7 * 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         res.status(201).json({
             message: "Google signup successful",
@@ -293,7 +280,6 @@ export const googleSignup = async (
     }
 };
 
-
 export const googleLogin = async (
     req: Request,
     res: Response
@@ -313,8 +299,6 @@ export const googleLogin = async (
 
         const googleId = decodedToken.uid;
 
-        // Login ONLY if the Google account
-        // already exists in our MongoDB database.
         const user =
             await UserModel.findOne({
                 googleId
@@ -338,13 +322,7 @@ export const googleLogin = async (
             }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge:
-                7 * 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         res.status(200).json({
             message: "Google login successful",

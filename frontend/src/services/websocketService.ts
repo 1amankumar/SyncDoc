@@ -955,10 +955,13 @@ export const connectToDocument = (
     // Create WebSocket
     // ========================================
 
-    const newSocket =
-        new WebSocket(
-            `ws://localhost:5001/document/${documentId}?userId=${userId}`
-        );
+    const WS_URL =
+    import.meta.env.VITE_WS_URL || "ws://localhost:5000";
+
+const newSocket =
+    new WebSocket(
+        `${WS_URL}/document/${documentId}?userId=${userId}`
+    );
 
     socket =
         newSocket;

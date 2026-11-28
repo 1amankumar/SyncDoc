@@ -1,3 +1,4 @@
+
 import {
     signInWithPopup,
     getIdToken,
@@ -9,8 +10,9 @@ import {
     googleProvider
 } from "../config/firebase";
 
-const API_URL =
-    "http://localhost:5000/api/auth";
+const API_URL = `${
+    import.meta.env.VITE_API_URL || "http://localhost:5000"
+}/api/auth`;
 
 export const signupWithGoogle =
     async (): Promise<void> => {
@@ -33,8 +35,7 @@ export const signupWithGoogle =
                     method: "POST",
 
                     headers: {
-                        "Content-Type":
-                            "application/json"
+                        "Content-Type": "application/json"
                     },
 
                     credentials: "include",
@@ -52,11 +53,6 @@ export const signupWithGoogle =
                     .json()
                     .catch(() => null);
 
-            /*
-             * If Google signup fails because
-             * the account already exists,
-             * sign out from Firebase as well.
-             */
             await signOut(auth);
 
             throw new Error(
@@ -87,8 +83,7 @@ export const loginWithGoogle =
                     method: "POST",
 
                     headers: {
-                        "Content-Type":
-                            "application/json"
+                        "Content-Type": "application/json"
                     },
 
                     credentials: "include",

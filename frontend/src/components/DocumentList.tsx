@@ -63,7 +63,8 @@ import {
     getCurrentUser
 
 } from "../services/authService";
-
+const API_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 
 function DocumentList() {
@@ -755,7 +756,7 @@ function DocumentList() {
             setLoadingCollaborators(true);
 
             const response = await fetch(
-                `http://localhost:5000/api/documents/${documentId}/collaborators`,
+                `${API_URL}/api/documents/${documentId}/collaborators`,
                 {
                     method: "GET",
                     credentials: "include"
@@ -1249,7 +1250,7 @@ function DocumentList() {
             setError(null);
 
             const response = await fetch(
-                `http://localhost:5000/api/documents/${documentToShare._id}/share`,
+                `${API_URL}/api/documents/${documentToShare._id}/share`,
                 {
                     method: "POST",
                     credentials: "include",
@@ -1340,7 +1341,7 @@ function DocumentList() {
             setUpdatingCollaborator(userId);
 
             const response = await fetch(
-                `http://localhost:5000/api/documents/${documentToShare._id}/collaborators/${userId}`,
+            `${API_URL}/api/documents/${documentToShare._id}/collaborators/${userId}`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -1442,7 +1443,7 @@ function DocumentList() {
             setUpdatingCollaborator(userId);
 
             const response = await fetch(
-                `http://localhost:5000/api/documents/${documentToShare._id}/collaborators/${userId}`,
+                `${API_URL}/api/documents/${documentToShare._id}/collaborators/${userId}`,
                 {
                     method: "DELETE",
                     credentials: "include"

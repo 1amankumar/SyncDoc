@@ -1,7 +1,9 @@
+
 import type { Document } from "../types/document";
 
-const API_URL =
-    "http://localhost:5000/api/documents";
+const API_URL = `${
+    import.meta.env.VITE_API_URL || "http://localhost:5000"
+}/api/documents`;
 
 // ========================================
 // Get Documents
@@ -47,8 +49,7 @@ export const createDocument =
                 method: "POST",
 
                 headers: {
-                    "Content-Type":
-                        "application/json"
+                    "Content-Type": "application/json"
                 },
 
                 credentials: "include",
@@ -65,11 +66,8 @@ export const createDocument =
         }
 
         if (!response.ok) {
-
             const data =
-                await response.json().catch(
-                    () => null
-                );
+                await response.json().catch(() => null);
 
             throw new Error(
                 data?.message ||
@@ -79,7 +77,12 @@ export const createDocument =
 
         return response.json();
     };
-    export const exportDocument =
+
+// ========================================
+// Export Document
+// ========================================
+
+export const exportDocument =
     async (
         documentId: string
     ): Promise<Blob> => {
@@ -120,8 +123,7 @@ export const addBlockToDocument =
                 method: "POST",
 
                 headers: {
-                    "Content-Type":
-                        "application/json"
+                    "Content-Type": "application/json"
                 },
 
                 credentials: "include",
@@ -131,18 +133,12 @@ export const addBlockToDocument =
         );
 
         if (response.status === 401) {
-
-            throw new Error(
-                "UNAUTHORIZED"
-            );
+            throw new Error("UNAUTHORIZED");
         }
 
         if (!response.ok) {
-
             const data =
-                await response
-                    .json()
-                    .catch(() => null);
+                await response.json().catch(() => null);
 
             throw new Error(
                 data?.message ||

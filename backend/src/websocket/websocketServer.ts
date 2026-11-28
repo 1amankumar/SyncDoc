@@ -631,10 +631,13 @@ const getTokenFromCookie = (
 // WebSocket Server
 // ========================================
 
-const ws =
-    new WebSocketServer({
-        port: 5001
-    });
+// const ws =
+//     new WebSocketServer({
+//         port: 5001
+//     });
+export const ws = new WebSocketServer({
+    noServer: true
+});
 
 // ========================================
 // Client Connection
@@ -2416,6 +2419,4 @@ ws.on(
 // Server Started
 // ========================================
 
-console.log(
-    "WebSocket server running on port 5001"
-);
+console.log("WebSocket server initialized");

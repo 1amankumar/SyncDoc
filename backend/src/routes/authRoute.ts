@@ -13,35 +13,11 @@ import { protect } from "../middlewares/authMiddleware";
 
 const router = Router();
 
-router.post(
-    "/register",
-    register
-);
-
-router.post(
-    "/login",
-    login
-);
-
-router.post(
-    "/google/signup",
-    googleSignup
-);
-
-router.post(
-    "/google/login",
-    googleLogin
-);
-
-router.get(
-    "/me",
-    protect,
-    getCurrentUser
-);
-
-router.post(
-    "/logout",
-    logout
-);
+router.post("/register", register);
+router.post("/login", login);
+router.post("/google/signup", googleSignup);
+router.post("/google/login", googleLogin);
+router.get("/me", protect, getCurrentUser);
+router.post("/logout", logout);
 
 export default router;
